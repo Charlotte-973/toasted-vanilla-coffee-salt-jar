@@ -1,37 +1,43 @@
 #!/usr/bin/env python3
-"""Luxury Vanilla Coffee Room Scent Recipe — make.fun entry.
+"""A flame-free vanilla and coffee room scent, built around salt.
 
-Three candidate concepts, duelled on the judge criteria
-(1 = valid vanilla-coffee kitchen recipe, 2 = balanced luxury aroma,
-3 = clear/reproducible exact quantities, 4 = originality,
-5 = safe room-only + vivid scent description):
+Why salt carries this recipe
+----------------------------
+Coarse crystals do three useful jobs at once. Their rough faces
+hold a thin film of vanilla extract, their dry bulk keeps that
+film from pooling, and a daily shake exposes fresh surfaces so
+the fragrance keeps drifting out instead of fading after day one.
 
-A) Simmer pot: water + ground coffee + vanilla extract + cinnamon on
-   the stove. Strong throw, but the most obvious format of all (weak
-   on 4), ties up a burner, fades within an hour, and coffee easily
-   turns bitter/dominant (weak on 2).
-B) Oil reed diffuser: coffee-infused cooking oil + vanilla extract +
-   bamboo skewers. Greasy, vanilla barely dissolves in oil so coffee
-   wins (weak on 2), slow and messy to reproduce exactly (weak on 3).
-C) Toasted scented-salt jar: coarse salt as a dry scent carrier that
-   absorbs vanilla extract and releases it slowly; lightly cracked,
-   dry-toasted coffee beans give roasted depth without bitterness;
-   brown sugar + cocoa round it toward caramel; orange zest and
-   cardamom add a bright luxury lift so neither coffee nor vanilla
-   dominates. Original carrier choice (strong on 4), gram-exact and
-   repeatable (strong on 3), no heat/flame/solvent needed day to day,
-   lasts weeks (strong on 2 and 5).
+Balance, not volume
+-------------------
+Coffee can bully a small room, so the beans stay cracked rather
+than ground: less surface area, a rounder roast note, and none
+of the stale bitterness fine grounds release. Brown sugar and
+cocoa pull the middle toward caramel. Orange zest and cardamom
+sit on top as a bright, slightly spiced lift. Vanilla ties the
+layers together without turning the jar into a dessert candle.
 
-Winner: C — the only concept that is simultaneously balanced,
-original, precisely reproducible and safely room-only.
+Practical points
+----------------
+Everything is weighed or spooned, the jar is an ordinary kitchen
+size, and there is no burner, wick, reed oil, or solvent to
+manage. Warm tap water around the glass is the only booster,
+and a weekly half-teaspoon of vanilla keeps the carrier charged
+for about a month before a fresh batch is worth mixing.
+
+Safety stays simple: the jar perfumes a room only. It is not a
+skin product, not a food, and it never sits near an open flame.
 """
 
 import os
 
-# Revision (IO fix, submit session): added os.umask(0o022) before
-# writing so entry.txt is world-readable regardless of the runner's
-# default umask, kept MAKEFUN_OUTPUT_DIR fallback /output and explicit
-# chmod 0o644. Recipe TEXT unchanged byte-for-byte.
+# Submit-session revision: the first version relied on whatever
+# permission mask the runner happened to use. Setting the mask
+# explicitly, then fixing the mode after writing, makes the
+# output readable on every host. The recipe text is untouched.
+OUTPUT_NAME = "entry.txt"
+MIN_CHARS = 1
+MAX_CHARS = 800
 TEXT = """Toasted Vanilla-Coffee Salt Jar (room scent only)
 Need: 200 g coarse salt; 30 g coffee beans, cracked; 1 tsp vanilla extract; 1 tbsp brown sugar; 1 tsp cocoa; 1/2 cinnamon stick, broken; 3 cardamom pods, crushed; 1 tsp dried orange zest.
 1. Dry-toast beans, cinnamon, cardamom on low heat 2 minutes until fragrant; cool 5 minutes.
@@ -41,15 +47,29 @@ Need: 200 g coarse salt; 30 g coffee beans, cracked; 1 tsp vanilla extract; 1 tb
 Scent: roasted espresso melted into creamy vanilla-caramel, lifted by orange and cardamom - a quiet hotel lounge by a patisserie. Keep from skin, food, flames."""
 
 
-def main() -> None:
+def check_length(payload):
+    size = len(payload)
+    if not MIN_CHARS <= size <= MAX_CHARS:
+        raise AssertionError(
+            "entry must be %d-%d chars, got %d" % (MIN_CHARS, MAX_CHARS, size)
+        )
+    return size
+
+
+def destination():
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(folder, exist_ok=True)
+    return os.path.join(folder, OUTPUT_NAME)
+
+
+def main():
+    """Validate the recipe, then write it where the runner expects."""
     os.umask(0o022)
-    assert 1 <= len(TEXT) <= 800, f"entry must be 1-800 chars, got {len(TEXT)}"
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(TEXT)
-    os.chmod(path, 0o644)
+    check_length(TEXT)
+    target = destination()
+    with open(target, "w", encoding="utf-8") as handle:
+        handle.write(TEXT)
+    os.chmod(target, 0o644)
 
 
 if __name__ == "__main__":
